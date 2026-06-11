@@ -5,22 +5,25 @@ import "time"
 type User struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	Name      string    `json:"name"`
+	Age       int       `json:"age"`
 	FriendKey string    `json:"friend_key"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
 type WorkoutRecord struct {
-	ID          uint      `gorm:"primaryKey" json:"id"`
-	UserID      uint      `json:"user_id"`
-	SportType   string    `json:"sport_type"`
-	DurationMin int       `json:"duration_min"`
-	DistanceKm  float64   `json:"distance_km"`
-	Calories    float64   `json:"calories"`
-	HeartRate   int       `json:"heart_rate"`
-	WeightKg    float64   `json:"weight_kg"`
-	OccurredAt  time.Time `json:"occurred_at"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID            uint      `gorm:"primaryKey" json:"id"`
+	UserID        uint      `json:"user_id"`
+	SportType     string    `json:"sport_type"`
+	DurationMin   int       `json:"duration_min"`
+	DistanceKm    float64   `json:"distance_km"`
+	Calories      float64   `json:"calories"`
+	HeartRate     int       `json:"heart_rate"`
+	WeightKg      float64   `json:"weight_kg"`
+	OccurredAt    time.Time `json:"occurred_at"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
+	HeartRateZone string    `gorm:"-" json:"heart_rate_zone,omitempty"`
+	ZoneLabel     string    `gorm:"-" json:"zone_label,omitempty"`
 }
 
 type Goal struct {

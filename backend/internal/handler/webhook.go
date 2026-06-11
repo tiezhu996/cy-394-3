@@ -8,10 +8,13 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type WebhookHandler struct{ recordSvc service.RecordService }
+type WebhookHandler struct {
+	recordSvc service.RecordService
+	userSvc   service.UserService
+}
 
-func NewWebhookHandler(recordSvc service.RecordService) WebhookHandler {
-	return WebhookHandler{recordSvc: recordSvc}
+func NewWebhookHandler(recordSvc service.RecordService, userSvc service.UserService) WebhookHandler {
+	return WebhookHandler{recordSvc: recordSvc, userSvc: userSvc}
 }
 func (h WebhookHandler) Device(c *gin.Context) {
 	var record model.WorkoutRecord
@@ -23,5 +26,7 @@ func (h WebhookHandler) Device(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	c.JSON(http.StatusAccepted, gin.H{"accepted": true, "record_id": record.ID})
+	age := h.userSvc.GetAge(record.UserID)
+	service.DecorateRecordZone(&record, age)
+	c.JSON(http.StatusAccepted, gin.H{"accepted": true, "record_id": record.ID, "heart_rate_zone": record.HeartRateZone, "zone_label": record.ZoneLabel})
 }

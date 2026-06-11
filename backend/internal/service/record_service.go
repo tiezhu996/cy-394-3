@@ -25,3 +25,15 @@ func (s RecordService) List(userID uint, start, end *time.Time) ([]model.Workout
 func (s RecordService) Update(record *model.WorkoutRecord) error  { return s.repo.Update(record) }
 func (s RecordService) Delete(id uint) error                      { return s.repo.Delete(id) }
 func (s RecordService) Find(id uint) (model.WorkoutRecord, error) { return s.repo.Find(id) }
+
+func DecorateRecordZone(record *model.WorkoutRecord, age int) {
+	zone := constants.GetHeartRateZone(record.HeartRate, age)
+	record.HeartRateZone = string(zone)
+	record.ZoneLabel = constants.HeartRateZoneLabels[zone]
+}
+
+func DecorateRecordsZone(records []model.WorkoutRecord, age int) {
+	for i := range records {
+		DecorateRecordZone(&records[i], age)
+	}
+}

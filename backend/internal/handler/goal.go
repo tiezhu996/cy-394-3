@@ -13,11 +13,12 @@ import (
 type GoalHandler struct {
 	goalSvc   service.GoalService
 	recordSvc service.RecordService
+	userSvc   service.UserService
 	goalRepo  repository.GoalRepository
 }
 
-func NewGoalHandler(goalSvc service.GoalService, recordSvc service.RecordService, goalRepo repository.GoalRepository) GoalHandler {
-	return GoalHandler{goalSvc: goalSvc, recordSvc: recordSvc, goalRepo: goalRepo}
+func NewGoalHandler(goalSvc service.GoalService, recordSvc service.RecordService, userSvc service.UserService, goalRepo repository.GoalRepository) GoalHandler {
+	return GoalHandler{goalSvc: goalSvc, recordSvc: recordSvc, userSvc: userSvc, goalRepo: goalRepo}
 }
 func (h GoalHandler) Save(c *gin.Context) {
 	var goal model.Goal
@@ -45,5 +46,6 @@ func (h GoalHandler) Progress(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	c.JSON(http.StatusOK, service.GoalProgress(goal, service.BuildSummary(records)))
+	age := h.userSvc.GetAge(goal.UserID)
+	c.JSON(http.StatusOK, service.GoalProgress(goal, service.BuildSummary(records, age)))
 }

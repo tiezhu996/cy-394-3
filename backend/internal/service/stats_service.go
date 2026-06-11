@@ -1,11 +1,21 @@
 package service
 
-import "fitnessapi/internal/model"
+import (
+	"fitnessapi/internal/constants"
+	"fitnessapi/internal/model"
+)
 
 type TypeShare struct {
 	SportType string  `json:"sport_type"`
 	Calories  float64 `json:"calories"`
 	Ratio     float64 `json:"ratio"`
+}
+
+type ZoneShare struct {
+	Zone     string `json:"zone"`
+	Label    string `json:"label"`
+	Duration int    `json:"duration"`
+	Ratio    float64 `json:"ratio"`
 }
 
 type Summary struct {
@@ -14,16 +24,20 @@ type Summary struct {
 	TotalCalories float64     `json:"total_calories"`
 	Count         int         `json:"count"`
 	TypeShares    []TypeShare `json:"type_shares"`
+	ZoneShares    []ZoneShare `json:"zone_shares"`
 }
 
-func BuildSummary(records []model.WorkoutRecord) Summary {
+func BuildSummary(records []model.WorkoutRecord, age int) Summary {
 	result := Summary{Count: len(records)}
 	byType := map[string]float64{}
+	byZone := map[string]int{}
 	for _, item := range records {
 		result.TotalDuration += item.DurationMin
 		result.TotalDistance += item.DistanceKm
 		result.TotalCalories += item.Calories
 		byType[item.SportType] += item.Calories
+		zone := constants.GetHeartRateZone(item.HeartRate, age)
+		byZone[string(zone)] += item.DurationMin
 	}
 	for sport, calories := range byType {
 		ratio := 0.0
@@ -31,6 +45,20 @@ func BuildSummary(records []model.WorkoutRecord) Summary {
 			ratio = calories / result.TotalCalories
 		}
 		result.TypeShares = append(result.TypeShares, TypeShare{SportType: sport, Calories: calories, Ratio: ratio})
+	}
+	zoneOrder := []constants.HeartRateZone{constants.Anaerobic, constants.Aerobic, constants.FatBurn, constants.Resting}
+	for _, zone := range zoneOrder {
+		duration := byZone[string(zone)]
+		ratio := 0.0
+		if result.TotalDuration > 0 {
+			ratio = float64(duration) / float64(result.TotalDuration)
+		}
+		result.ZoneShares = append(result.ZoneShares, ZoneShare{
+			Zone:     string(zone),
+			Label:    constants.HeartRateZoneLabels[zone],
+			Duration: duration,
+			Ratio:    ratio,
+		})
 	}
 	return result
 }

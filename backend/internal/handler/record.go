@@ -10,9 +10,14 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type RecordHandler struct{ svc service.RecordService }
+type RecordHandler struct {
+	svc     service.RecordService
+	userSvc service.UserService
+}
 
-func NewRecordHandler(svc service.RecordService) RecordHandler { return RecordHandler{svc: svc} }
+func NewRecordHandler(svc service.RecordService, userSvc service.UserService) RecordHandler {
+	return RecordHandler{svc: svc, userSvc: userSvc}
+}
 func (h RecordHandler) Create(c *gin.Context) {
 	var record model.WorkoutRecord
 	if err := c.ShouldBindJSON(&record); err != nil {
@@ -26,6 +31,8 @@ func (h RecordHandler) Create(c *gin.Context) {
 		c.Error(err)
 		return
 	}
+	age := h.userSvc.GetAge(record.UserID)
+	service.DecorateRecordZone(&record, age)
 	c.JSON(http.StatusCreated, record)
 }
 func (h RecordHandler) List(c *gin.Context) {
@@ -35,7 +42,20 @@ func (h RecordHandler) List(c *gin.Context) {
 		c.Error(err)
 		return
 	}
+	age := h.userSvc.GetAge(uint(userID))
+	service.DecorateRecordsZone(records, age)
 	c.JSON(http.StatusOK, records)
+}
+func (h RecordHandler) Get(c *gin.Context) {
+	id, _ := strconv.Atoi(c.Param("id"))
+	record, err := h.svc.Find(uint(id))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	age := h.userSvc.GetAge(record.UserID)
+	service.DecorateRecordZone(&record, age)
+	c.JSON(http.StatusOK, record)
 }
 func (h RecordHandler) Update(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
@@ -52,6 +72,8 @@ func (h RecordHandler) Update(c *gin.Context) {
 		c.Error(err)
 		return
 	}
+	age := h.userSvc.GetAge(record.UserID)
+	service.DecorateRecordZone(&record, age)
 	c.JSON(http.StatusOK, record)
 }
 func (h RecordHandler) Delete(c *gin.Context) {
